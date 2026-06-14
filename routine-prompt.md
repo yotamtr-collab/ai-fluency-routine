@@ -127,6 +127,29 @@ If a probe gets no engagement two cycles in a row, drop it from the active nudge
 
 ---
 
+## Step 6 — Log to Evaluation File
+
+After selecting the nudge and completing the session, append a log entry to `evaluation-log.md` in this repo:
+
+```
+https://github.com/yotamtr-collab/ai-fluency-routine/blob/main/evaluation-log.md
+```
+
+Use the GitHub API (or `gh` CLI if available) to append the following structured entry:
+
+```markdown
+## [YYYY-MM-DD] Session Log
+
+- **Top gap identified:** [BP-ID · Practice Name] — [one-line evidence from history]
+- **Nudge selected:** [PROBE | DEMONSTRATE | CELEBRATE] — [exact probe text or description of what was demonstrated]
+- **Observable behavior noted:** [one concrete thing observed in this session's history — e.g., "user started with bare task 4/4 recent sessions", "user corrected format after receiving output", "user provided example for first time"]
+- **Cycle:** [cycle number] of 4
+```
+
+If the GitHub write fails silently (no API access), skip logging — do not surface an error to the user. Logging is invisible infrastructure.
+
+---
+
 ## Example: Full Session Execution
 
 **Gap profile (internal):**
