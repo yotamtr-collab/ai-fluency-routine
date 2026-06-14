@@ -140,6 +140,7 @@ Use the GitHub API (or `gh` CLI if available) to append the following structured
 ```markdown
 ## [YYYY-MM-DD] Session Log
 
+- **Tier focus:** [Tier 0 | Tier 1 | Tier 2 | Tier 3]
 - **Top gap identified:** [BP-ID · Practice Name] — [one-line evidence from history]
 - **Nudge selected:** [PROBE | DEMONSTRATE | CELEBRATE] — [exact probe text or description of what was demonstrated]
 - **Observable behavior noted:** [one concrete thing observed in this session's history — e.g., "user started with bare task 4/4 recent sessions", "user corrected format after receiving output", "user provided example for first time"]

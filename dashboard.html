@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Fluency Dashboard</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f1923;
+      color: #e8f4f5;
+      min-height: 100vh;
+      padding: 32px 24px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #80c9cf;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #4d7c80;
+      margin-bottom: 36px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      grid-template-rows: auto auto;
+      gap: 20px;
+      max-width: 1100px;
+    }
+
+    .card {
+      background: #152430;
+      border: 1px solid #1e3540;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #4d7c80;
+      margin-bottom: 20px;
+    }
+
+    /* ── Current Week ── */
+    .cycle-label {
+      font-size: 13px;
+      color: #4d7c80;
+      margin-bottom: 6px;
+    }
+
+    .cycle-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .cycle-dot {
+      flex: 1;
+      height: 5px;
+      border-radius: 3px;
+      background: #1e3540;
+    }
+
+    .cycle-dot.filled { background: #006D77; }
+
+    .tier-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+
+    .tier-0 { background: #3d1515; color: #f87171; }
+    .tier-1 { background: #3d2a10; color: #fb923c; }
+    .tier-2 { background: #102040; color: #60a5fa; }
+    .tier-3 { background: #0e2d1a; color: #4ade80; }
+
+    .gap-label {
+      font-size: 11px;
+      color: #4d7c80;
+      margin-bottom: 4px;
+    }
+
+    .gap-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: #cce8ea;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .nudge-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    .nudge-PROBE      { background: #1a2d4a; color: #93c5fd; }
+    .nudge-DEMONSTRATE { background: #1a3a2a; color: #6ee7b7; }
+    .nudge-CELEBRATE  { background: #3a2a10; color: #fcd34d; }
+
+    .behavior-text {
+      font-size: 13px;
+      color: #7aa8ac;
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    /* ── Progress Summary ── */
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #1e3540;
+    }
+
+    .stat-row:last-child { border-bottom: none; }
+
+    .stat-label { font-size: 13px; color: #7aa8ac; }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #80c9cf;
+    }
+
+    .insight-text {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #7aa8ac;
+      line-height: 1.6;
+      padding: 12px;
+      background: #0f1923;
+      border-radius: 8px;
+      border-left: 3px solid #006D77;
+    }
+
+    /* ── Timeline ── */
+    .timeline-card {
+      grid-column: 1 / -1;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 100px 90px 1fr 120px;
+      gap: 16px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #1a2e38;
+      font-size: 13px;
+    }
+
+    .timeline-row:last-child { border-bottom: none; }
+
+    .timeline-header {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4d7c80;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .timeline-date { color: #4d7c80; }
+    .timeline-gap  { color: #cce8ea; }
+
+    .advance-flag {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      color: #4ade80;
+      padding: 6px 0 2px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Empty / Loading states ── */
+    .empty {
+      text-align: center;
+      padding: 60px 24px;
+      color: #4d7c80;
+    }
+
+    .empty-icon { font-size: 36px; margin-bottom: 12px; }
+    .empty-title { font-size: 16px; color: #80c9cf; margin-bottom: 8px; }
+    .empty-sub   { font-size: 13px; }
+
+    .loading { color: #4d7c80; font-size: 14px; padding: 40px 0; text-align: center; }
+
+    .refresh-btn {
+      margin-left: auto;
+      display: block;
+      background: none;
+      border: 1px solid #1e3540;
+      color: #4d7c80;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+
+    .refresh-btn:hover { border-color: #006D77; color: #80c9cf; }
+
+    .error-msg {
+      font-size: 12px;
+      color: #f87171;
+      background: #2a1515;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const RAW_URL = "https://raw.githubusercontent.com/yotamtr-collab/ai-fluency-routine/main/evaluation-log.md";
+
+// ── Parser ──────────────────────────────────────────────────────────────────
+
+function parseLog(md) {
+  const entries = [];
+  // Split on ## headings that look like dates
+  const blocks = md.split(/\n(?=## \[?\d{4}-\d{2}-\d{2})/);
+
+  for (const block of blocks) {
+    const dateMatch = block.match(/## \[?(\d{4}-\d{2}-\d{2})\]?/);
+    if (!dateMatch) continue;
+
+    const date = dateMatch[1];
+
+    const get = (key) => {
+      const re = new RegExp(`\\*\\*${key}[^*]*\\*\\*:?\\s*(.+?)(?:\\n|$)`, 'i');
+      const m = block.match(re);
+      return m ? m[1].trim().replace(/^[-–]\s*/, '') : '';
+    };
+
+    const tierRaw   = get('Tier focus');
+    const gapRaw    = get('Top gap identified');
+    const nudgeRaw  = get('Nudge selected');
+    const behaviorRaw = get('Observable behavior noted');
+    const cycleRaw  = get('Cycle');
+
+    // Extract tier number
+    const tierNum = tierRaw.match(/(\d)/)?.[1] ?? null;
+
+    // Extract nudge type (first word)
+    const nudgeType = nudgeRaw.match(/^(PROBE|DEMONSTRATE|CELEBRATE)/i)?.[1]?.toUpperCase() ?? nudgeRaw;
+
+    // Extract cycle number
+    const cycleNum = cycleRaw.match(/^(\d)/)?.[1] ?? null;
+
+    // Extract gap: everything before the em-dash
+    const gap = gapRaw.split(/\s*[—–-]{1,2}\s*/)[0].trim();
+    const gapEvidence = gapRaw.includes('—') || gapRaw.includes('–')
+      ? gapRaw.split(/\s*[—–]\s*/).slice(1).join(' ')
+      : '';
+
+    entries.push({ date, tierNum, gap, nudgeType, behaviorRaw: behaviorRaw || gapEvidence, cycleNum });
+  }
+
+  return entries.sort((a, b) => b.date.localeCompare(a.date)); // newest first
+}
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+const TIER_LABELS = { '0': 'Tier 0 — Foundational', '1': 'Tier 1 — Prompting', '2': 'Tier 2 — Workflow', '3': 'Tier 3 — Agentic' };
+const TIER_CLASS  = { '0': 'tier-0', '1': 'tier-1', '2': 'tier-2', '3': 'tier-3' };
+
+function fmtDate(iso) {
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y.slice(2)}`;
+}
+
+function weeksAt(entries, tier) {
+  let streak = 0;
+  for (const e of entries) {
+    if (e.tierNum === tier) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function topGapFrequency(entries) {
+  const counts = {};
+  for (const e of entries) if (e.gap) counts[e.gap] = (counts[e.gap] || 0) + 1;
+  return Object.entries(counts).sort((a, b) => b[1] - a[1])[0] ?? null;
+}
+
+// ── Components ───────────────────────────────────────────────────────────────
+
+function CycleDots({ current }) {
+  return (
+    <div className="cycle-bar">
+      {[1,2,3,4].map(n => (
+        <div key={n} className={`cycle-dot ${n <= parseInt(current || 0) ? 'filled' : ''}`} />
+      ))}
+    </div>
+  );
+}
+
+function CurrentWeek({ entry }) {
+  if (!entry) return (
+    <div className="empty">
+      <div className="empty-icon">📭</div>
+      <div className="empty-title">No data yet</div>
+      <div className="empty-sub">Run the routine first — entries will appear here.</div>
+    </div>
+  );
+
+  return (
+    <>
+      <div className="cycle-label">Cycle {entry.cycleNum} of 4</div>
+      <CycleDots current={entry.cycleNum} />
+      <span className={`tier-badge ${TIER_CLASS[entry.tierNum] ?? 'tier-0'}`}>
+        {TIER_LABELS[entry.tierNum] ?? `Tier ${entry.tierNum}`}
+      </span>
+      <div className="gap-label">TOP GAP</div>
+      <div className="gap-value">{entry.gap || '—'}</div>
+      <span className={`nudge-badge nudge-${entry.nudgeType}`}>{entry.nudgeType}</span>
+      {entry.behaviorRaw && (
+        <div className="behavior-text">"{entry.behaviorRaw}"</div>
+      )}
+    </>
+  );
+}
+
+function ProgressSummary({ entries }) {
+  if (!entries.length) return (
+    <div style={{color:'#4d7c80', fontSize:13}}>No sessions logged yet.</div>
+  );
+
+  const totalCycles = entries.length;
+  const uniqueGaps  = new Set(entries.map(e => e.gap).filter(Boolean)).size;
+  const currentTier = entries[0]?.tierNum;
+  const streak      = weeksAt(entries, currentTier);
+  const top         = topGapFrequency(entries);
+
+  return (
+    <>
+      <div className="stat-row">
+        <span className="stat-label">Sessions logged</span>
+        <span className="stat-value">{totalCycles}</span>
+      </div>
+      <div className="stat-row">
+        <span className="stat-label">Unique gaps addressed</span>
+        <span className="stat-value">{uniqueGaps}</span>
+      </div>
+      <div className="stat-row">
+        <span className="stat-label">Streak at current tier</span>
+        <span className="stat-value">{streak} {streak === 1 ? 'session' : 'sessions'}</span>
+      </div>
+      {top && (
+        <div className="insight-text">
+          You've been working on <strong style={{color:'#80c9cf'}}>{top[0]}</strong> for {top[1]} {top[1] === 1 ? 'session' : 'sessions'}.
+        </div>
+      )}
+    </>
+  );
+}
+
+function Timeline({ entries }) {
+  if (!entries.length) return (
+    <div className="empty" style={{padding:'30px 0'}}>
+      <div className="empty-sub">No timeline data yet.</div>
+    </div>
+  );
+
+  const rows = [];
+  for (let i = 0; i < entries.length; i++) {
+    const e    = entries[i];
+    const prev = entries[i + 1]; // prev in time (entries are newest-first)
+    if (prev && prev.tierNum && e.tierNum && e.tierNum > prev.tierNum) {
+      rows.push(
+        <div key={`adv-${i}`} className="advance-flag">
+          ↑ Advanced to {TIER_LABELS[e.tierNum] ?? `Tier ${e.tierNum}`}
+        </div>
+      );
+    }
+    rows.push(
+      <div key={e.date + i} className="timeline-row">
+        <span className="timeline-date">{fmtDate(e.date)}</span>
+        <span className={`tier-badge ${TIER_CLASS[e.tierNum] ?? 'tier-0'}`} style={{fontSize:11,padding:'2px 8px',margin:0}}>
+          {e.tierNum != null ? `Tier ${e.tierNum}` : '—'}
+        </span>
+        <span className="timeline-gap">{e.gap || '—'}</span>
+        <span className={`nudge-badge nudge-${e.nudgeType}`} style={{margin:0}}>{e.nudgeType}</span>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="timeline-row">
+        <span className="timeline-header">Date</span>
+        <span className="timeline-header">Tier</span>
+        <span className="timeline-header">Gap</span>
+        <span className="timeline-header">Nudge</span>
+      </div>
+      {rows}
+    </>
+  );
+}
+
+// ── App ───────────────────────────────────────────────────────────────────────
+
+function App() {
+  const [entries, setEntries] = React.useState(null);
+  const [error,   setError]   = React.useState(null);
+
+  const load = React.useCallback(() => {
+    setEntries(null);
+    setError(null);
+    fetch(RAW_URL + '?nocache=' + Date.now())
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
+      .then(md => setEntries(parseLog(md)))
+      .catch(e => { setError(e.message); setEntries([]); });
+  }, []);
+
+  React.useEffect(() => { load(); }, []);
+
+  const latest = entries?.[0] ?? null;
+
+  return (
+    <>
+      <h1>AI Fluency Dashboard</h1>
+      <div className="subtitle">Powered by ai-fluency-routine · yotamtr-collab</div>
+
+      {error && <div className="error-msg">⚠ Could not fetch log: {error}. CORS may block direct GitHub reads — try opening via a local server.</div>}
+
+      <button className="refresh-btn" onClick={load}>↻ Refresh</button>
+
+      {entries === null ? (
+        <div className="loading">Loading evaluation log…</div>
+      ) : (
+        <div className="grid">
+
+          {/* Card 1 — Current Week */}
+          <div className="card">
+            <div className="card-title">Current Session</div>
+            <CurrentWeek entry={latest} />
+          </div>
+
+          {/* Card 2 — Progress */}
+          <div className="card">
+            <div className="card-title">Progress Summary</div>
+            <ProgressSummary entries={entries} />
+          </div>
+
+          {/* Card 3 — Timeline */}
+          <div className="card timeline-card">
+            <div className="card-title">Session Timeline</div>
+            <Timeline entries={entries} />
+          </div>
+
+        </div>
+      )}
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
